@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feliz Día del Padre — Carlos</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:#0c0a04;font-family:Georgia,serif;overflow-x:hidden}
+
+.page{display:none;min-height:100vh;width:100%;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1rem;position:relative;overflow:hidden}
+.page.active{display:flex}
+#page1{background:radial-gradient(ellipse at 50% 40%,#1f1500 0%,#0c0a04 70%)}
+#page2{background:radial-gradient(ellipse at 50% 20%,#1f1500 0%,#070604 80%);padding-bottom:4rem;justify-content:flex-start;padding-top:2.5rem;gap:0}
+
+.star{position:absolute;background:#ffd700;border-radius:50%;pointer-events:none;animation:twk 2s ease-in-out infinite}
+@keyframes twk{0%,100%{opacity:.15;transform:scale(1)}50%{opacity:.9;transform:scale(1.4)}}
+
+/* PÁGINA 1 */
+.p1-tag{color:#9a7a00;font-size:clamp(.7rem,1.5vw,.85rem);letter-spacing:.4em;text-transform:uppercase;margin-bottom:.8rem;text-align:center}
+.p1-title{color:#ffd700;font-size:clamp(2rem,5vw,3.2rem);text-align:center;letter-spacing:.12em;text-transform:uppercase;text-shadow:0 0 40px #ff8800,0 0 80px #ffcc0055;margin-bottom:.4rem;font-style:italic}
+.p1-sub{color:#c8a000;font-size:clamp(.75rem,1.5vw,1rem);letter-spacing:.3em;text-align:center;margin-bottom:2.5rem}
+.moustache-glow{filter:drop-shadow(0 0 18px #ffd700) drop-shadow(0 0 36px #ff880088);animation:mglow 2.5s ease-in-out infinite;margin:1rem 0 2.5rem}
+@keyframes mglow{0%,100%{filter:drop-shadow(0 0 12px #ffd700) drop-shadow(0 0 25px #ff8800)}50%{filter:drop-shadow(0 0 30px #ffd700) drop-shadow(0 0 55px #ffcc00)}}
+.btn-open{background:linear-gradient(135deg,#7a5500,#ffd700,#c89800,#ffe066,#7a5500);color:#0c0804;border:none;padding:1rem 3.5rem;font-size:1.1rem;font-family:Georgia,serif;letter-spacing:.18em;border-radius:50px;cursor:pointer;text-transform:uppercase;box-shadow:0 0 30px #ffd70055,0 4px 20px #00000099;transition:transform .2s,box-shadow .2s;font-weight:bold}
+.btn-open:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 0 50px #ffd700aa}
+.btn-open:active{transform:scale(.97)}
+
+/* PÁGINA 2 */
+.crown-wrap{margin-bottom:-20px;z-index:2;filter:drop-shadow(0 0 14px #ffd70088)}
+.ring-outer{width:clamp(230px,40vw,300px);height:clamp(230px,40vw,300px);border-radius:50%;padding:5px;background:conic-gradient(#ffd700 0deg,#ff8c00 40deg,#fffacd 80deg,#ffd700 120deg,#b8860b 160deg,#ffd700 200deg,#ff6600 240deg,#fffacd 280deg,#b8860b 320deg,#ffd700 360deg);animation:spin 5s linear infinite;box-shadow:0 0 40px #ffd70055,0 0 80px #ff880033;position:relative;z-index:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ring-inner{width:100%;height:100%;border-radius:50%;background:#0c0804;display:flex;align-items:center;justify-content:center;overflow:hidden;border:4px solid #0c0804}
+.ring-inner img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.name-lbl{color:#ffd700;font-size:clamp(2rem,4vw,2.8rem);letter-spacing:.28em;text-transform:uppercase;text-shadow:0 0 20px #ffd700,0 0 45px #ff8800;margin-top:1rem;margin-bottom:.2rem;font-style:italic}
+.name-sub{color:#a07800;font-size:clamp(.65rem,1.3vw,.85rem);letter-spacing:.35em;margin-bottom:1.5rem}
+.divider{width:min(85%,420px);height:1px;background:linear-gradient(90deg,transparent,#ffd700,transparent);margin:.8rem 0;flex-shrink:0}
+
+/* REPRODUCTOR */
+.song-wrap{width:min(92%,480px);background:linear-gradient(160deg,#1a1200,#0d0a00);border-radius:20px;border:1px solid #b8860b44;padding:1.4rem 1.6rem;margin-bottom:1.3rem}
+.song-badge{color:#9a7200;font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;text-align:center;margin-bottom:.8rem}
+.song-row{display:flex;align-items:center;gap:14px;margin-bottom:1rem}
+.song-cover{width:56px;height:56px;border-radius:50%;background:conic-gradient(#b8860b,#ffd700,#fffacd,#b8860b);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;animation:spin 8s linear infinite paused;box-shadow:0 0 12px #ffd70044}
+.song-cover.playing{animation-play-state:running}
+.song-info{flex:1;min-width:0}
+.song-title-txt{color:#ffd700;font-size:1rem;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song-artist-txt{color:#9a7200;font-size:.8rem;margin-top:3px}
+.time-row{display:flex;justify-content:space-between;font-size:.72rem;color:#9a7200;margin-bottom:.4rem}
+.prog-bar{width:100%;height:4px;background:#2a2000;border-radius:4px;cursor:pointer;position:relative;margin-bottom:.2rem}
+.prog-fill{height:100%;background:linear-gradient(90deg,#b8860b,#ffd700);border-radius:4px;width:0%;transition:width .4s linear}
+.prog-dot{position:absolute;top:50%;transform:translate(-50%,-50%);width:13px;height:13px;background:#ffd700;border-radius:50%;left:0%;box-shadow:0 0 7px #ffd700;transition:left .4s linear}
+.ctrl-row{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:1rem}
+.ctrl-btn{background:none;border:none;cursor:pointer;color:#b8860b;font-size:20px;padding:4px;transition:color .2s,transform .2s;line-height:1}
+.ctrl-btn:hover{color:#ffd700;transform:scale(1.15)}
+.play-btn{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#b8860b,#ffd700);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#0c0804;font-size:22px;box-shadow:0 0 20px #ffd70066;transition:transform .2s,box-shadow .2s}
+.play-btn:hover{transform:scale(1.08);box-shadow:0 0 30px #ffd700aa}
+.vol-row{display:flex;align-items:center;gap:10px;margin-top:1rem}
+.vol-slider{flex:1;accent-color:#ffd700;cursor:pointer}
+.vol-icon{color:#b8860b;font-size:16px}
+
+/* DEDICATORIA */
+.dedi-wrap{width:min(92%,480px);background:linear-gradient(160deg,#151000,#0a0800);border:1px solid #ffd70033;border-radius:20px;padding:1.6rem 1.8rem;margin-bottom:1.3rem;position:relative}
+.dedi-wrap::before{content:'';position:absolute;inset:0;border-radius:20px;background:linear-gradient(135deg,rgba(255,215,0,.04) 0%,transparent 60%);pointer-events:none}
+.dedi-badge{color:#9a7200;font-size:.72rem;letter-spacing:.35em;text-transform:uppercase;text-align:center;margin-bottom:.9rem}
+.dedi-moustache{display:flex;justify-content:center;margin-bottom:.9rem;filter:drop-shadow(0 0 8px #ffd70055)}
+.dedi-text{color:#e0c060;font-size:clamp(.9rem,1.5vw,1.05rem);line-height:2;text-align:center;font-style:italic}
+.dedi-sign{color:#ffd700;font-size:1.05rem;margin-top:1rem;text-align:center;font-weight:bold;text-shadow:0 0 12px #ffd70066}
+
+.illus-section{margin:.8rem 0;filter:drop-shadow(0 0 14px #ffd70033)}
+.footer-wrap{text-align:center;margin-top:.8rem}
+.footer-txt{color:#ffd700;font-size:clamp(1.1rem,2.5vw,1.6rem);letter-spacing:.1em;text-shadow:0 0 20px #ffd700;font-style:italic}
+.footer-stars{color:#ff8800;font-size:1.2rem;letter-spacing:.3em;margin-top:.4rem}
+.back-btn{background:transparent;border:1px solid #b8860b44;color:#9a7200;padding:.5rem 1.6rem;border-radius:50px;cursor:pointer;font-size:.78rem;letter-spacing:.15em;margin-top:1.8rem;font-family:Georgia,serif;transition:border-color .2s,color .2s}
+.back-btn:hover{border-color:#b8860b;color:#c8a000}
+</style>
+</head>
+<body>
+
+<!-- PÁGINA 1 -->
+<div class="page active" id="page1">
+  <div id="stars1"></div>
+  <div class="p1-tag">— una sorpresa especial —</div>
+  <div class="p1-title">Feliz Día, Papá</div>
+  <div class="p1-sub">✦ &nbsp; Para el mejor del mundo &nbsp; ✦</div>
+
+  <div class="moustache-glow">
+    <svg width="340" height="130" viewBox="0 0 340 130" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="mg1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#7a5500"/>
+          <stop offset="25%" stop-color="#ffd700"/>
+          <stop offset="55%" stop-color="#fffacd"/>
+          <stop offset="78%" stop-color="#ffd700"/>
+          <stop offset="100%" stop-color="#9a6800"/>
+        </linearGradient>
+        <linearGradient id="mg2" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#7a5500"/>
+          <stop offset="30%" stop-color="#ffd700"/>
+          <stop offset="60%" stop-color="#fffacd"/>
+          <stop offset="100%" stop-color="#9a6800"/>
+        </linearGradient>
+      </defs>
+      <path d="M170,72 C145,38 95,22 60,36 C28,48 12,70 26,86 C40,102 70,95 88,78 C104,63 108,46 126,51 C142,56 154,76 170,72 Z" fill="url(#mg1)" stroke="#ff8800" stroke-width="2"/>
+      <path d="M170,72 C195,38 245,22 280,36 C312,48 328,70 314,86 C300,102 270,95 252,78 C236,63 232,46 214,51 C198,56 186,76 170,72 Z" fill="url(#mg2)" stroke="#ff8800" stroke-width="2"/>
+      <ellipse cx="170" cy="72" rx="16" ry="9" fill="#fffacd" opacity=".65"/>
+      <path d="M78,48 Q60,40 55,45" stroke="#fffacd" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+      <path d="M262,48 Q280,40 285,45" stroke="#fffacd" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+      <path d="M106,38 Q98,32 92,35" stroke="#fffacd" stroke-width="2" fill="none" stroke-linecap="round" opacity=".5"/>
+      <path d="M234,38 Q242,32 248,35" stroke="#fffacd" stroke-width="2" fill="none" stroke-linecap="round" opacity=".5"/>
+    </svg>
+  </div>
+
+  <button class="btn-open" onclick="goP2()">✨ &nbsp; Toca para abrir &nbsp; ✨</button>
+</div>
+
+<!-- PÁGINA 2 -->
+<div class="page" id="page2">
+  <div id="stars2"></div>
+
+  <!-- Corona -->
+  <div class="crown-wrap">
+    <svg width="150" height="88" viewBox="0 0 150 88" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="cg1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#7a5500"/>
+          <stop offset="35%" stop-color="#ffd700"/>
+          <stop offset="65%" stop-color="#fffacd"/>
+          <stop offset="100%" stop-color="#c88000"/>
+        </linearGradient>
+        <linearGradient id="cg2" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#7a5500"/>
+          <stop offset="50%" stop-color="#ffd700"/>
+          <stop offset="100%" stop-color="#7a5500"/>
+        </linearGradient>
+      </defs>
+      <polygon points="10,78 10,38 36,58 75,10 114,58 140,38 140,78" fill="url(#cg1)" stroke="#c88000" stroke-width="1.5" stroke-linejoin="round"/>
+      <rect x="10" y="67" width="130" height="13" rx="3" fill="url(#cg2)" stroke="#ff8800" stroke-width=".8"/>
+      <circle cx="75" cy="19" r="6" fill="#fff" stroke="#ffd700" stroke-width="1.8"/>
+      <circle cx="36" cy="54" r="4" fill="#ff6600" stroke="#ffd700" stroke-width="1.2"/>
+      <circle cx="114" cy="54" r="4" fill="#ff6600" stroke="#ffd700" stroke-width="1.2"/>
+      <circle cx="73" cy="17" r="2" fill="white" opacity=".9"/>
+      <line x1="75" y1="2" x2="75" y2="6" stroke="#ffd700" stroke-width="1.5" opacity=".7"/>
+      <line x1="55" y1="6" x2="58" y2="9" stroke="#ffd700" stroke-width="1.2" opacity=".6"/>
+      <line x1="95" y1="6" x2="92" y2="9" stroke="#ffd700" stroke-width="1.2" opacity=".6"/>
+    </svg>
+  </div>
+
+  <!-- Foto con anillo dorado -->
+  <div class="ring-outer">
+    <div class="ring-inner">
+      <img src="Extras/papa.jpeg" alt="Carlos" onerror="this.style.display='none';this.parentNode.innerHTML='<div style=\'width:100%;height:100%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse,#2a1a00,#0c0804);color:#ffd700;font-size:4rem;gap:.4rem\'><span>👨</span><span style=\'font-size:.7rem;color:#b8860b;text-align:center\'>Foto no encontrada</span></div>'">
+    </div>
+  </div>
+
+  <div class="name-lbl">Carlos</div>
+  <div class="name-sub">✦ Mi héroe, mi papá ✦</div>
+  <div class="divider"></div>
+
+  <!-- Reproductor -->
+  <div class="song-wrap">
+    <div class="song-badge">🎵 Te dedico esta canción</div>
+    <div class="song-row">
+      <div class="song-cover" id="coverDisc">♪</div>
+      <div class="song-info">
+        <div class="song-title-txt">Viejo, Mi Querido Viejo</div>
+        <div class="song-artist-txt">Piero &nbsp;•&nbsp; Con todo mi amor</div>
+      </div>
+    </div>
+    <div class="time-row">
+      <span id="curTime">0:00</span>
+      <span id="totTime">0:00</span>
+    </div>
+    <div class="prog-bar" id="progBar" onclick="seekAudio(event)">
+      <div class="prog-fill" id="progFill"></div>
+      <div class="prog-dot" id="progDot"></div>
+    </div>
+    <div class="ctrl-row">
+      <button class="ctrl-btn" onclick="skipBack()" title="Retroceder 10s">⏮</button>
+      <button class="play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+      <button class="ctrl-btn" onclick="skipFwd()" title="Avanzar 10s">⏭</button>
+    </div>
+    <div class="vol-row">
+      <span class="vol-icon">🔈</span>
+      <input type="range" class="vol-slider" min="0" max="1" step=".05" value="1" oninput="setVol(this.value)">
+      <span class="vol-icon">🔊</span>
+    </div>
+    <audio id="aud" src="Extras/mi viejo.mpeg" preload="auto"></audio>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Dedicatoria -->
+  <div class="dedi-wrap">
+    <div class="dedi-badge">💛 Una dedicatoria para ti</div>
+    <div class="dedi-moustache">
+      <svg width="110" height="46" viewBox="0 0 110 46" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="smg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#7a5500"/>
+            <stop offset="50%" stop-color="#ffd700"/>
+            <stop offset="100%" stop-color="#9a6800"/>
+          </linearGradient>
+        </defs>
+        <path d="M55,25 C46,13 30,7 20,11 C8,16 4,24 10,30 C16,36 28,33 35,27 C40,21 42,15 48,18 C52,20 54,26 55,25 Z" fill="url(#smg)"/>
+        <path d="M55,25 C64,13 80,7 90,11 C102,16 106,24 100,30 C94,36 82,33 75,27 C70,21 68,15 62,18 C58,20 56,26 55,25 Z" fill="url(#smg)"/>
+        <ellipse cx="55" cy="25" rx="6" ry="3.5" fill="#fffacd" opacity=".7"/>
+      </svg>
+    </div>
+    <div class="dedi-text">
+      Papá, hay palabras que no alcanzan<br>
+      para describir todo lo que eres.<br>
+      Eres el ejemplo que seguí<br>
+      cuando aprendí a caminar por la vida,<br>
+      la mano firme que me dio fuerzas<br>
+      cuando dudé, y la voz que siempre<br>
+      supo decir lo que necesitaba oír.<br><br>
+      Gracias por estar.<br>
+      Gracias por guiarme.<br>
+      Gracias por ser mi papá.
+    </div>
+    <div class="dedi-sign">Con mucho amor ♡</div>
+  </div>
+
+  <!-- Ilustración papá + niño -->
+  <div class="illus-section">
+    <svg width="300" height="175" viewBox="0 0 300 175" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="sk1" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#f5c27a"/>
+          <stop offset="100%" stop-color="#e8a840"/>
+        </linearGradient>
+        <linearGradient id="sk2" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#f9d7a0"/>
+          <stop offset="100%" stop-color="#f0b870"/>
+        </linearGradient>
+      </defs>
+      <line x1="20" y1="163" x2="280" y2="163" stroke="#b8860b" stroke-width="1" stroke-dasharray="5,4" opacity=".35"/>
+      <!-- Papá -->
+      <ellipse cx="105" cy="60" rx="23" ry="25" fill="url(#sk1)"/>
+      <ellipse cx="105" cy="41" rx="23" ry="13" fill="#3a2200"/>
+      <circle cx="97" cy="58" r="3.5" fill="#2a1800"/>
+      <circle cx="113" cy="58" r="3.5" fill="#2a1800"/>
+      <circle cx="98" cy="57" r="1.2" fill="white"/>
+      <circle cx="114" cy="57" r="1.2" fill="white"/>
+      <path d="M98,70 Q105,65 112,70 Q105,76 98,70 Z" fill="#3a2000"/>
+      <path d="M97,75 Q105,82 113,75" stroke="#2a1800" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <rect x="85" y="82" width="40" height="55" rx="7" fill="#1a3500" stroke="#ffd700" stroke-width=".8"/>
+      <rect x="88" y="130" width="15" height="33" rx="3" fill="#1a1a3a"/>
+      <rect x="106" y="130" width="15" height="33" rx="3" fill="#1a1a3a"/>
+      <ellipse cx="95" cy="163" rx="10" ry="4.5" fill="#111"/>
+      <ellipse cx="113" cy="163" rx="10" ry="4.5" fill="#111"/>
+      <line x1="125" y1="98" x2="155" y2="118" stroke="url(#sk1)" stroke-width="11" stroke-linecap="round"/>
+      <line x1="85" y1="98" x2="68" y2="122" stroke="url(#sk1)" stroke-width="9" stroke-linecap="round"/>
+      <!-- Niño -->
+      <ellipse cx="175" cy="94" rx="16" ry="18" fill="url(#sk2)"/>
+      <ellipse cx="175" cy="80" rx="16" ry="9" fill="#3a2200"/>
+      <circle cx="169" cy="92" r="3" fill="#2a1800"/>
+      <circle cx="181" cy="92" r="3" fill="#2a1800"/>
+      <circle cx="170" cy="91" r="1" fill="white"/>
+      <circle cx="182" cy="91" r="1" fill="white"/>
+      <path d="M168,101 Q175,109 182,101" stroke="#2a1800" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <rect x="161" y="109" width="29" height="38" rx="5" fill="#8b0000" stroke="#ffd700" stroke-width=".8"/>
+      <rect x="163" y="139" width="11" height="24" rx="3" fill="#1a1a3a"/>
+      <rect x="177" y="139" width="11" height="24" rx="3" fill="#1a1a3a"/>
+      <ellipse cx="169" cy="163" rx="8" ry="4" fill="#111"/>
+      <ellipse cx="183" cy="163" rx="8" ry="4" fill="#111"/>
+      <line x1="161" y1="118" x2="148" y2="128" stroke="url(#sk2)" stroke-width="8" stroke-linecap="round"/>
+      <!-- Manos unidas -->
+      <circle cx="150" cy="126" r="8.5" fill="url(#sk1)" stroke="#ffd700" stroke-width=".8"/>
+      <circle cx="143" cy="132" r="7.5" fill="url(#sk2)" stroke="#ffd700" stroke-width=".8"/>
+      <!-- Corazón -->
+      <path d="M206,128 C206,122 215,120 215,128 C215,122 224,122 224,128 C224,136 215,145 215,145 C215,145 206,136 206,128 Z" fill="#ffd700" opacity=".65"/>
+      <text x="234" y="88" font-family="Georgia" font-size="16" fill="#ffd700" opacity=".7">✨</text>
+      <text x="65" y="50" font-family="Georgia" font-size="13" fill="#ff8800" opacity=".6">★</text>
+      <text x="240" y="115" font-family="Georgia" font-size="11" fill="#ffd700" opacity=".5">✦</text>
+    </svg>
+  </div>
+
+  <div class="divider"></div>
+  <div class="footer-wrap">
+    <div class="footer-txt">🏆 Para el mejor papá del mundo 🏆</div>
+    <div class="footer-stars">★ ★ ★ ★ ★</div>
+  </div>
+  <button class="back-btn" onclick="goP1()">↩ Volver al inicio</button>
+</div>
+
+<script>
+function mkStars(id,n){
+  const c=document.getElementById(id);
+  if(!c||c.children.length>5)return;
+  for(let i=0;i<n;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const sz=Math.random()*3+1;
+    s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;position:absolute;animation-delay:${Math.random()*3}s;animation-duration:${1.5+Math.random()*2.5}s`;
+    c.appendChild(s);
+  }
+}
+mkStars('stars1',60);
+
+function goP2(){
+  document.getElementById('page1').classList.remove('active');
+  document.getElementById('page2').classList.add('active');
+  mkStars('stars2',55);
+  window.scrollTo(0,0);
+}
+function goP1(){
+  const a=document.getElementById('aud');
+  a.pause();
+  document.getElementById('playBtn').textContent='▶';
+  document.getElementById('coverDisc').classList.remove('playing');
+  document.getElementById('page2').classList.remove('active');
+  document.getElementById('page1').classList.add('active');
+  window.scrollTo(0,0);
+}
+
+const aud=document.getElementById('aud');
+function fmt(s){
+  if(isNaN(s)||!isFinite(s))return'0:00';
+  const m=Math.floor(s/60),sec=Math.floor(s%60);
+  return m+':'+(sec<10?'0':'')+sec;
+}
+aud.addEventListener('timeupdate',function(){
+  if(!aud.duration||isNaN(aud.duration))return;
+  const pct=(aud.currentTime/aud.duration)*100;
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('progDot').style.left=pct+'%';
+  document.getElementById('curTime').textContent=fmt(aud.currentTime);
+});
+aud.addEventListener('loadedmetadata',function(){
+  document.getElementById('totTime').textContent=fmt(aud.duration);
+});
+aud.addEventListener('ended',function(){
+  document.getElementById('playBtn').textContent='▶';
+  document.getElementById('coverDisc').classList.remove('playing');
+  document.getElementById('progFill').style.width='0%';
+  document.getElementById('progDot').style.left='0%';
+});
+function togglePlay(){
+  const btn=document.getElementById('playBtn');
+  const disc=document.getElementById('coverDisc');
+  if(aud.paused){
+    aud.play().catch(e=>console.warn(e));
+    btn.textContent='⏸';disc.classList.add('playing');
+  } else {
+    aud.pause();btn.textContent='▶';disc.classList.remove('playing');
+  }
+}
+function seekAudio(e){
+  const bar=document.getElementById('progBar');
+  const r=bar.getBoundingClientRect();
+  const pct=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+  if(aud.duration&&!isNaN(aud.duration))aud.currentTime=pct*aud.duration;
+}
+function skipBack(){if(aud.duration)aud.currentTime=Math.max(0,aud.currentTime-10)}
+function skipFwd(){if(aud.duration)aud.currentTime=Math.min(aud.duration,aud.currentTime+10)}
+function setVol(v){aud.volume=v}
+</script>
+</body>
+</html>
